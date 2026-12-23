@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Free Fire Olmosi</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --yellow: #facc15;
+      --yellow-dark: #ca8a04;
+      --blue: #38bdf8;
+      --blue-dark: #0284c7;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+    header {
+      text-align: center;
+      padding: 12px 0 16px;
+    }
+    header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--yellow);
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+    }
+    .balances {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .bal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bal-icon { font-size: 24px; }
+    .bal-label { font-size: 12px; color: var(--muted); }
+    .bal-val { font-size: 20px; font-weight: 800; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Asosiy bo'lim */
+    .click-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 16px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .diamond-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 10px;
+      transition: transform 0.08s ease;
+    }
+    .diamond-btn:active { transform: scale(0.92); }
+    .diamond-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .triangle-diamond {
+      width: 0;
+      height: 0;
+      border-left: 72px solid transparent;
+      border-right: 72px solid transparent;
+      border-bottom: 128px solid var(--yellow);
+      filter: drop-shadow(0 0 24px rgba(250, 204, 21, 0.55));
+      position: relative;
+    }
+    .triangle-diamond::after {
+      content: "";
+      position: absolute;
+      left: -38px;
+      top: 46px;
+      width: 0;
+      height: 0;
+      border-left: 38px solid transparent;
+      border-right: 38px solid transparent;
+      border-bottom: 66px solid #fef08a;
+      opacity: 0.65;
+    }
+    .limit-text {
+      margin-top: 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .limit-text b { color: var(--yellow); }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--yellow-dark), var(--yellow));
+      width: 100%;
+      transition: width 0.2s ease;
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .task-row:last-child { margin-bottom: 0; }
+    .task-info h4 { font-size: 14px; margin-bottom: 2px; }
+    .task-info span { font-size: 12px; color: var(--yellow); font-weight: 600; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0f172a;
+      background: var(--yellow);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-blue { background: var(--blue); color: #0f172a; }
+    .btn-green { background: var(--green); color: #0f172a; }
+    .btn-full { width: 100%; padding: 12px; font-size: 15px; }
+    .ref-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--yellow); }
+
+    /* Almashish bo'limi */
+    .exchange-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .ex-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .ex-item strong { display: block; font-size: 14px; }
+    .ex-item small { font-size: 12px; color: var(--muted); }
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .st-pending { background: rgba(245,158,11,0.2); color: var(--amber); }
+    .st-approved { background: rgba(34,197,94,0.2); color: var(--green); }
+    .st-cancelled { background: rgba(239,68,68,0.2); color: var(--red); }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .history-item:last-child { border-bottom: none; }
+
+    /* Reyting bo'limi */
+    .my-rank-card {
+      background: linear-gradient(135deg, rgba(250,204,21,0.18), rgba(56,189,248,0.14));
+      border: 1px solid rgba(250,204,21,0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .lb-list { max-height: 430px; overflow-y: auto; }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      background: var(--card-2);
+      font-size: 13px;
+    }
+    .lb-row.me { border: 1px solid var(--yellow); background: rgba(250,204,21,0.12); }
+    .lb-rank { width: 34px; font-weight: 800; color: var(--yellow); }
+    .lb-name { flex: 1; font-weight: 600; }
+    .lb-score { font-weight: 700; color: var(--yellow); }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--yellow); }
+    .nav-btn .ico { font-size: 19px; }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--yellow);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <header>
+      <h1>Free Fire Olmosi</h1>
+    </header>
+
+    <div class="balances">
+      <div class="bal-card">
+        <div class="bal-icon">🟨</div>
+        <div>
+          <div class="bal-label">Sariq olmos</div>
+          <div class="bal-val" id="yellowBal">0</div>
+        </div>
+      </div>
+      <div class="bal-card">
+        <div class="bal-icon">💎</div>
+        <div>
+          <div class="bal-label">Ko'k olmos (FF)</div>
+          <div class="bal-val" id="blueBal">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. ASOSIY BO'LIM -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="click-area">
+        <button id="diamondBtn" class="diamond-btn" aria-label="Sariq uchburchak olmos">
+          <div class="triangle-diamond"></div>
+        </button>
+        <div class="limit-text">
+          Kunlik bosish limiti: <b id="clicksLeft">50</b> / 50
+        </div>
+        <div class="progress-bar">
+          <div id="limitFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span>📢 Kanallarga obuna</span>
+          <small style="color:var(--muted)">Har biri +25 sariq</small>
+        </div>
+        <div class="task-row">
+          <div class="task-info">
+            <h4>1-kanalga obuna bo'ling</h4>
+            <span>+25 sariq olmos</span>
+          </div>
+          <button class="btn" id="subBtn1" onclick="claimChannel(1)">Obuna</button>
+        </div>
+        <div class="task-row">
+          <div class="task-info">
+            <h4>2-kanalga obuna bo'ling</h4>
+            <span>+25 sariq olmos</span>
+          </div>
+          <button class="btn" id="subBtn2" onclick="claimChannel(2)">Obuna</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span>👥 Cheksiz referallar</span>
+          <span id="refCount" style="color:var(--yellow); font-size:13px;">0 ta do'st</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted);">
+          Har bir taklif qilingan do'st uchun cheksiz +50 sariq olmos oling!
+        </p>
+        <div class="ref-box">
+          <input id="refLink" class="input" readonly value="https://t.me/FreeFireOlmosiBot?start=ref_user" />
+          <button class="btn" onclick="copyRef()">Nusxa</button>
+        </div>
+        <button class="btn btn-green btn-full" style="margin-top:8px;" onclick="simulateReferral()">
+          + Do'st taklif qilishni sinash (+50 sariq)
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. ALMASHISH BO'LIMI -->
+    <section id="tab-exchange" class="tab-panel">
+      <div class="section-card">
+        <div class="section-title"><span>🎮 Free Fire ID</span></div>
+        <input id="ffIdInput" class="input" type="text" placeholder="Free Fire ID raqamingizni kiriting" />
+        <small style="display:block; margin-top:6px; color:var(--muted);">
+          Almashishdan oldin ID raqamingizni to'g'ri yozganingizga ishonch hosil qiling.
+        </small>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span>🟨 Sariq → FF olmos almashish</span></div>
+        <div class="exchange-grid" id="yellowExchangeList"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span>💎 Ko'k olmos → Vaucher</span></div>
+        <div class="exchange-grid">
+          <div class="ex-item">
+            <div>
+              <strong>Kunlik vaucher</strong>
+              <small>100 ta ko'k olmos</small>
+            </div>
+            <button class="btn btn-blue" onclick="exchangeVoucher('Kunlik vaucher', 100)">Almashish</button>
+          </div>
+          <div class="ex-item">
+            <div>
+              <strong>Haftalik vaucher</strong>
+              <small>500 ta ko'k olmos</small>
+            </div>
+            <button class="btn btn-blue" onclick="exchangeVoucher('Haftalik vaucher', 500)">Almashish</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span>📋 Almashish holatlari</span></div>
+        <div id="orderHistory">
+          <p style="font-size:13px; color:var(--muted);">Hozircha arizalar yo'q.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. REYTING BO'LIMI -->
+    <section id="tab-rating" class="tab-panel">
+      <div class="my-rank-card">
+        <div>
+          <div style="font-size:12px; color:var(--muted);">Sizning o'rningiz</div>
+          <div style="font-size:20px; font-weight:800; color:var(--yellow);" id="myRankText">#—</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px; color:var(--muted);">Yangilanish (har 10 daqiqa)</div>
+          <div style="font-size:15px; font-weight:700;" id="lbTimer">10:00</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span>🏆 Eng faol 100 ta o'yinchi</span>
+          <button class="btn" style="padding:4px 10px; font-size:11px;" onclick="refreshLeaderboard(true)">Yangilash</button>
+        </div>
+        <div class="lb-list" id="lbList"></div>
+      </div>
+    </section>
+
+    <!-- 4. PROMOKODLAR BO'LIMI -->
+    <section id="tab-promo" class="tab-panel">
+      <div class="section-card" style="text-align:center;">
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+          Qo'shimcha olmos kerak bo'lsa, quyidagi tugma orqali bog'laning:
+        </p>
+        <a href="https://t.me/Zafar_tmi" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-full">
+          💎 Olmos kerak bo'lsa (@Zafar_tmi)
+        </a>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span>🎁 Promokodlar</span></div>
+        <div style="display:flex; gap:8px;">
+          <input id="promoInput" class="input" type="text" placeholder="Promokodni kiriting" />
+          <button class="btn" onclick="redeemPromo()">Faollashtirish</button>
+        </div>
+        <div style="margin-top:10px; font-size:12px; color:var(--muted);">
+          Misol promokodlar: <b style="color:var(--yellow)">FREEFIRE</b> (+100 sariq), <b style="color:var(--yellow)">OLMOS2026</b> (+200 sariq)
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('home', this)">
+      <span class="ico">🏠</span><span>Asosiy</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('exchange', this)">
+      <span class="ico">🔄</span><span>Almashish</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('rating', this)">
+      <span class="ico">🏆</span><span>Reyting</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('promo', this)">
+      <span class="ico">🎁</span><span>Promokod</span>
+    </button>
+  </nav>
+
+  <script>
+    const DAILY_LIMIT = 50;
+    const STORAGE_KEY = "ff_olmosi_state_v2";
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    const defaultState = {
+      yellow: 0,
+      blue: 0,
+      clicksDate: todayStr,
+      clicksToday: 0,
+      channels: { 1: false, 2: false },
+      referrals: 0,
+      usedPromos: [],
+      orders: [],
+      ffId: "",
+      lbUpdatedAt: Date.now()
+    };
+
+    let state = loadState();
+    if (state.clicksDate !== todayStr) {
+      state.clicksDate = todayStr;
+      state.clicksToday = 0;
+      saveState();
+    }
+
+    const EXCHANGE_OPTIONS = [
+      { yellow: 1000, ff: 100 },
+      { yellow: 2000, ff: 200 },
+      { yellow: 3000, ff: 300 },
+      { yellow: 4000, ff: 400 },
+      { yellow: 5000, ff: 500 }
+    ];
+
+    const PROMOS = {
+      "FREEFIRE": 100,
+      "OLMOS2026": 200
+    };
+
+    const STATUS_LABELS = {
+      pending: { text: "tasdiqlanmoqda", cls: "st-pending" },
+      approved: { text: "tasdiqlangan", cls: "st-approved" },
+      cancelled: { text: "bekor qilingan", cls: "st-cancelled" }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function renderBalances() {
+      document.getElementById("yellowBal").textContent = state.yellow;
+      document.getElementById("blueBal").textContent = state.blue;
+      const left = Math.max(0, DAILY_LIMIT - state.clicksToday);
+      document.getElementById("clicksLeft").textContent = left;
+      document.getElementById("limitFill").style.width = ((left / DAILY_LIMIT) * 100) + "%";
+      document.getElementById("diamondBtn").disabled = left <= 0;
+      document.getElementById("refCount").textContent = state.referrals + " ta do'st";
+      [1, 2].forEach(n => {
+        const btn = document.getElementById("subBtn" + n);
+        if (state.channels[n]) {
+          btn.textContent = "Olindi ✓";
+          btn.disabled = true;
+        } else {
+          btn.textContent = "Obuna (+25)";
+          btn.disabled = false;
+        }
+      });
+    }
+
+    document.getElementById("diamondBtn").addEventListener("click", () => {
+      if (state.clicksToday >= DAILY_LIMIT) {
+        showToast("Kunlik 50 ta bosish limiti tugadi!");
+        return;
+      }
+      state.clicksToday += 1;
+      state.yellow += 1;
+      saveState();
+      renderBalances();
+      renderLeaderboard();
+    });
+
+    function claimChannel(num) {
+      if (state.channels[num]) return;
+      state.channels[num] = true;
+      state.yellow += 25;
+      saveState();
+      renderBalances();
+      renderLeaderboard();
+      showToast(num + "-kanal uchun +25 sariq olmos berildi!");
+    }
+
+    function copyRef() {
+      const input = document.getElementById("refLink");
+      input.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(input.value).catch(() => {});
+      showToast("Referal havola nusxalandi!");
+    }
+
+    function simulateReferral() {
+      state.referrals += 1;
+      state.yellow += 50;
+      saveState();
+      renderBalances();
+      renderLeaderboard();
+      showToast("Yangi referal! +50 sariq olmos");
+    }
+
+    function renderExchangeOptions() {
+      const wrap = document.getElementById("yellowExchangeList");
+      wrap.innerHTML = EXCHANGE_OPTIONS.map(o => `
+        <div class="ex-item">
+          <div>
+            <strong>${o.ff} FF olmos</strong>
+            <small>${o.yellow} ta sariq olmos</small>
+          </div>
+          <button class="btn" onclick="exchangeYellow(${o.yellow}, ${o.ff})">Almashish</button>
+        </div>
+      `).join("");
+    }
+
+    function getValidFfId() {
+      const val = document.getElementById("ffIdInput").value.trim();
+      if (!val) {
+        showToast("Avval Free Fire ID raqamingizni kiriting!");
+        return null;
+      }
+      state.ffId = val;
+      saveState();
+      return val;
+    }
+
+    function exchangeYellow(yellowCost, ffAmount) {
+      const ffId = getValidFfId();
+      if (!ffId) return;
+      if (state.yellow < yellowCost) {
+        showToast("Sariq olmos yetarli emas!");
+        return;
+      }
+      state.yellow -= yellowCost;
+      state.orders.unshift({
+        id: Date.now(),
+        title: `${yellowCost} sariq → ${ffAmount} FF`,
+        ffId,
+        status: "pending",
+        date: new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })
+      });
+      saveState();
+      renderBalances();
+      renderOrders();
+      showToast("Ariza yuborildi (tasdiqlanmoqda)");
+    }
+
+    function exchangeVoucher(name, blueCost) {
+      const ffId = getValidFfId();
+      if (!ffId) return;
+      if (state.blue < blueCost) {
+        showToast("Ko'k olmos yetarli emas!");
+        return;
+      }
+      state.blue -= blueCost;
+      state.orders.unshift({
+        id: Date.now(),
+        title: `${blueCost} ko'k → ${name}`,
+        ffId,
+        status: "pending",
+        date: new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })
+      });
+      saveState();
+      renderBalances();
+      renderOrders();
+      showToast(name + " uchun ariza yuborildi!");
+    }
+
+    function renderOrders() {
+      const wrap = document.getElementById("orderHistory");
+      if (!state.orders.length) {
+        wrap.innerHTML = '<p style="font-size:13px; color:var(--muted);">Hozircha arizalar yo\'q.</p>';
+        return;
+      }
+      wrap.innerHTML = state.orders.map(o => {
+        const st = STATUS_LABELS[o.status] || STATUS_LABELS.pending;
+        return `
+          <div class="history-item">
+            <div>
+              <strong>${o.title}</strong>
+              <div style="font-size:11px; color:var(--muted);">ID: ${o.ffId} • ${o.date}</div>
+            </div>
+            <span class="status-badge ${st.cls}">${st.text}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function redeemPromo() {
+      const input = document.getElementById("promoInput");
+      const code = input.value.trim().toUpperCase();
+      if (!code) { showToast("Promokodni kiriting!"); return; }
+      if (state.usedPromos.includes(code)) { showToast("Bu promokod ishlatilgan!"); return; }
+      if (!PROMOS[code]) { showToast("Promokod topilmadi!"); return; }
+      state.usedPromos.push(code);
+      state.yellow += PROMOS[code];
+      input.value = "";
+      saveState();
+      renderBalances();
+      renderLeaderboard();
+      showToast(`Promokod faollashtirildi! +${PROMOS[code]} sariq`);
+    }
+
+    let lbSeed = 1;
+    function generateLeaderboard() {
+      const players = [];
+      for (let i = 1; i <= 100; i++) {
+        players.push({
+          name: "O'yinchi #" + (1000 + i),
+          score: Math.max(20, Math.round(5200 - i * 48 + ((i * 37 + lbSeed * 19) % 45))),
+          isMe: false
+        });
+      }
+      players.push({ name: "Siz", score: state.yellow, isMe: true });
+      players.sort((a, b) => b.score - a.score);
+      return players;
+    }
+
+    function renderLeaderboard() {
+      const all = generateLeaderboard();
+      const myIdx = all.findIndex(p => p.isMe);
+      const myRank = myIdx >= 0 ? myIdx + 1 : 101;
+      document.getElementById("myRankText").textContent = "#" + myRank + " (" + state.yellow + " sariq)";
+      const top100 = all.slice(0, 100);
+      document.getElementById("lbList").innerHTML = top100.map((p, idx) => `
+        <div class="lb-row ${p.isMe ? 'me' : ''}">
+          <span class="lb-rank">#${idx + 1}</span>
+          <span class="lb-name">${p.name}</span>
+          <span class="lb-score">${p.score} 🟨</span>
+        </div>
+      `).join("");
+    }
+
+    function refreshLeaderboard(manual = false) {
+      lbSeed += 1;
+      state.lbUpdatedAt = Date.now();
+      saveState();
+      renderLeaderboard();
+      if (manual) showToast("Reyting yangilandi!");
+    }
+
+    const REFRESH_MS = 10 * 60 * 1000;
+    setInterval(() => {
+      const elapsed = Date.now() - state.lbUpdatedAt;
+      if (elapsed >= REFRESH_MS) {
+        refreshLeaderboard(false);
+        return;
+      }
+      const remSec = Math.ceil((REFRESH_MS - elapsed) / 1000);
+      const m = String(Math.floor(remSec / 60)).padStart(2, "0");
+      const s = String(remSec % 60).padStart(2, "0");
+      document.getElementById("lbTimer").textContent = m + ":" + s;
+    }, 1000);
+
+    document.getElementById("ffIdInput").value = state.ffId || "";
+    renderBalances();
+    renderExchangeOptions();
+    renderOrders();
+    renderLeaderboard();
+  </script>
+</body>
+</html>
