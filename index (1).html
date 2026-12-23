@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sariq Olmos O'yini</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --card-border: #2a2e3e;
+      --gold: #f5c518;
+      --gold-dark: #c99b00;
+      --gold-glow: rgba(245, 197, 24, 0.35);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 17, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; color: var(--gold); }
+    .balance-pill { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .pill { background: var(--card); border: 1px solid var(--card-border); border-radius: 999px; padding: 5px 10px; display: flex; align-items: center; gap: 5px; }
+
+    .container { flex: 1; width: 100%; max-width: 480px; margin: 0 auto; padding: 16px 16px 92px; }
+    .section { display: none; animation: fadeIn 0.2s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+
+    .score-box { text-align: center; margin: 8px 0 18px; }
+    .score-label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .score-value { font-size: 44px; font-weight: 900; color: var(--gold); line-height: 1.15; margin-top: 4px; }
+
+    .tap-area { position: relative; display: flex; align-items: center; justify-content: center; margin: 14px 0 22px; user-select: none; }
+    .diamond-btn {
+      width: 210px; height: 210px; border-radius: 50%; border: 4px solid var(--gold);
+      background: radial-gradient(circle at 30% 30%, #ffe066, #d99b00 65%, #7a5200 100%);
+      box-shadow: 0 0 40px var(--gold-glow), inset 0 6px 18px rgba(255,255,255,0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.08s ease;
+    }
+    .diamond-btn:active { transform: scale(0.93); }
+    .diamond-icon { font-size: 74px; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35)); }
+    .diamond-tap-text { font-size: 13px; font-weight: 800; color: #1f1600; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .float-plus {
+      position: absolute; font-size: 24px; font-weight: 900; color: var(--gold);
+      pointer-events: none; animation: floatUp 0.75s ease-out forwards; text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-75px) scale(1.25); } }
+
+    .energy-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .energy-bar { width: 100%; height: 12px; background: #272b3b; border-radius: 999px; overflow: hidden; }
+    .energy-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, var(--gold)); border-radius: 999px; transition: width 0.2s ease; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .stat-mini { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .stat-mini .val { font-size: 16px; font-weight: 800; color: var(--gold); }
+    .stat-mini .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .btn { width: 100%; border: none; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 800; cursor: pointer; transition: opacity 0.15s, transform 0.08s; }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: var(--gold); color: #1a1400; }
+    .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .input {
+      width: 100%; background: #11131b; border: 1px solid var(--card-border); color: var(--text);
+      border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 600; outline: none; margin-bottom: 10px;
+    }
+    .input:focus { border-color: var(--gold); }
+
+    .rate-box {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(245, 197, 24, 0.1); border: 1px solid rgba(245, 197, 24, 0.3);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--gold);
+    }
+
+    .quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .quick-btn { background: #232736; color: var(--text); border: 1px solid var(--card-border); border-radius: 10px; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--card-border); font-size: 13px; }
+    .history-item:last-child { border-bottom: none; }
+
+    .shop-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .shop-left { display: flex; align-items: center; gap: 12px; }
+    .shop-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 197, 24, 0.12); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .shop-title { font-size: 15px; font-weight: 800; }
+    .shop-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .shop-buy { width: auto; min-width: 92px; padding: 9px 12px; font-size: 13px; white-space: nowrap; }
+
+    .leader-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border-radius: 12px; background: #141720; margin-bottom: 8px; border: 1px solid transparent; }
+    .leader-row.me { border-color: var(--gold); background: rgba(245, 197, 24, 0.08); }
+    .leader-left { display: flex; align-items: center; gap: 10px; }
+    .rank-badge { width: 28px; height: 28px; border-radius: 50%; background: #272b3b; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+    .rank-1 { background: #f5c518; color: #1a1400; }
+    .rank-2 { background: #cbd5e1; color: #0f172a; }
+    .rank-3 { background: #d97706; color: #fff; }
+
+    .toast {
+      position: fixed; top: 66px; left: 50%; transform: translateX(-50%);
+      background: #111827; border: 1px solid var(--gold); color: var(--text);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      z-index: 50; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(20, 23, 32, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--card-border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 2px; transition: color 0.15s;
+    }
+    .nav-btn .ico { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><span>&#x1F48E;</span><span>Sariq Olmos</span></div>
+    <div class="balance-pill">
+      <div class="pill">&#x1F48E; <span id="hdr-diamonds">0</span></div>
+      <div class="pill">&#x1F4B5; <span id="hdr-coins">0</span></div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main class="container">
+    <!-- 1. Yig'ish -->
+    <section id="sec-collect" class="section active">
+      <div class="score-box">
+        <div class="score-label">Jami sariq olmoslar</div>
+        <div class="score-value" id="main-diamonds">0</div>
+      </div>
+
+      <div class="tap-area" id="tap-area">
+        <button class="diamond-btn" id="diamond-btn" aria-label="Sariq olmos bosish">
+          <span class="diamond-icon">&#x1F48E;</span>
+          <span class="diamond-tap-text">Bosing!</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="energy-row">
+          <span>&#x26A1; Energiya</span>
+          <span><span id="energy-now">100</span> / <span id="energy-max">100</span></span>
+        </div>
+        <div class="energy-bar">
+          <div class="energy-fill" id="energy-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-mini"><div class="val" id="stat-tap">+1</div><div class="lbl">Har bosishda</div></div>
+        <div class="stat-mini"><div class="val" id="stat-auto">0/s</div><div class="lbl">Avto-yig'ish</div></div>
+        <div class="stat-mini"><div class="val" id="stat-level">1</div><div class="lbl">Daraja</div></div>
+      </div>
+    </section>
+
+    <!-- 2. Almashish -->
+    <section id="sec-exchange" class="section">
+      <h2>Almashish</h2>
+      <p class="subtitle">Sariq olmoslaringizni o'yin tangasiga (so'm) almashtiring.</p>
+      <div class="card">
+        <div class="rate-box"><span>Kurs: 10 &#x1F48E;</span><span>= 100 so'm</span></div>
+        <input type="number" id="exchange-input" class="input" placeholder="Olmos miqdorini kiriting (min 10)" min="10" step="10" />
+        <div class="quick-row">
+          <button class="quick-btn" onclick="setExchange(10)">10 &#x1F48E;</button>
+          <button class="quick-btn" onclick="setExchange(50)">50 &#x1F48E;</button>
+          <button class="quick-btn" onclick="setExchange('max')">Hammasi</button>
+        </div>
+        <p class="subtitle" id="exchange-preview" style="margin-bottom: 12px;">Olasiz: 0 so'm</p>
+        <button class="btn btn-gold" id="exchange-btn">Almashtirish</button>
+      </div>
+      <div class="card">
+        <h3 style="font-size: 15px; margin-bottom: 8px;">Oxirgi almashuvlar</h3>
+        <div id="exchange-history"><p class="subtitle" style="margin-bottom: 0;">Hozircha almashuvlar yo'q.</p></div>
+      </div>
+    </section>
+
+    <!-- 3. Do'kon -->
+    <section id="sec-shop" class="section">
+      <h2>Do'kon</h2>
+      <p class="subtitle">Kuchaytirgichlarni sotib oling va tezroq olmos yig'ing.</p>
+      <div id="shop-list"></div>
+    </section>
+
+    <!-- 4. Reyting -->
+    <section id="sec-ranking" class="section">
+      <h2>Reyting</h2>
+      <p class="subtitle">Eng ko'p sariq olmos yig'gan o'yinchilar ro'yxati.</p>
+      <div class="card" id="leaderboard-list"></div>
+    </section>
+
+    <!-- 5. Promokodlar -->
+    <section id="sec-promo" class="section">
+      <h2>Promokodlar</h2>
+      <p class="subtitle">Maxsus kodlarni kiriting va bepul sariq olmos oling.</p>
+      <div class="card">
+        <input type="text" id="promo-input" class="input" placeholder="Masalan: OLMOS2026" autocomplete="off" />
+        <button class="btn btn-gold" id="promo-btn">Faollashtirish</button>
+      </div>
+      <div class="card">
+        <h3 style="font-size: 15px; margin-bottom: 8px;">Foydalanilgan kodlar</h3>
+        <div id="promo-used-list"><p class="subtitle" style="margin-bottom: 0;">Hali promokod ishlatilmagan.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Asosiy navigatsiya">
+    <button class="nav-btn active" data-target="sec-collect"><span class="ico">&#x1F48E;</span><span>Yig'ish</span></button>
+    <button class="nav-btn" data-target="sec-exchange"><span class="ico">&#x1F504;</span><span>Almashish</span></button>
+    <button class="nav-btn" data-target="sec-shop"><span class="ico">&#x1F6D2;</span><span>Do'kon</span></button>
+    <button class="nav-btn" data-target="sec-ranking"><span class="ico">&#x1F3C6;</span><span>Reyting</span></button>
+    <button class="nav-btn" data-target="sec-promo"><span class="ico">&#x1F381;</span><span>Promokodlar</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "sariq_olmos_state_v1";
+    const defaultState = {
+      diamonds: 0, totalDiamonds: 0, coins: 0,
+      energy: 100, maxEnergy: 100, tapPower: 1, autoPerSec: 0, regenPerSec: 1,
+      upgrades: { tap: 0, energy: 0, regen: 0, auto: 0 },
+      usedPromos: [], exchanges: [],
+    };
+    const SHOP_ITEMS = [
+      { id: "tap", icon: "&#x1F446;", title: "Kuchli barmoq", desc: "Har bosishda +1 olmos", baseCost: 25, stepCost: 35 },
+      { id: "energy", icon: "&#x1F50B;", title: "Katta energiya", desc: "Maksimal energiya +50", baseCost: 40, stepCost: 50 },
+      { id: "regen", icon: "&#x26A1;", title: "Tez tiklanish", desc: "Energiya tiklanishi +1/s", baseCost: 60, stepCost: 75 },
+      { id: "auto", icon: "&#x1F916;", title: "Avto-yig'uvchi", desc: "Har soniyada +1 olmos", baseCost: 120, stepCost: 130 },
+    ];
+    const PROMO_CODES = { OLMOS2026: 250, BONUS500: 500, START100: 100, SARIQ777: 777 };
+    const BASE_PLAYERS = [
+      { name: "Azizbek", score: 12500 }, { name: "Malika", score: 8400 },
+      { name: "Sardor", score: 5200 }, { name: "Diyorbek", score: 3100 },
+      { name: "Madina", score: 1450 }, { name: "Javohir", score: 650 },
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const p = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(defaultState)), ...p,
+          upgrades: { ...defaultState.upgrades, ...(p.upgrades || {}) },
+          usedPromos: Array.isArray(p.usedPromos) ? p.usedPromos : [],
+          exchanges: Array.isArray(p.exchanges) ? p.exchanges : [],
+        };
+      } catch { return JSON.parse(JSON.stringify(defaultState)); }
+    }
+
+    let state = loadState();
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function fmt(n) { return Math.floor(n).toLocaleString("uz-UZ"); }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+        render();
+      });
+    });
+
+    const tapArea = document.getElementById("tap-area");
+    document.getElementById("diamond-btn").addEventListener("click", (e) => {
+      if (state.energy < 1) { showToast("Energiya tugadi! Biroz kuting."); return; }
+      state.diamonds += state.tapPower;
+      state.totalDiamonds += state.tapPower;
+      state.energy = Math.max(0, state.energy - 1);
+      saveState();
+      renderHeaderAndCollect();
+      const plus = document.createElement("span");
+      plus.className = "float-plus";
+      plus.textContent = "+" + state.tapPower;
+      const rect = tapArea.getBoundingClientRect();
+      plus.style.left = (e.clientX ? e.clientX - rect.left : rect.width / 2) + "px";
+      plus.style.top = (e.clientY ? e.clientY - rect.top : rect.height / 2) + "px";
+      tapArea.appendChild(plus);
+      setTimeout(() => plus.remove(), 750);
+    });
+
+    const exchangeInput = document.getElementById("exchange-input");
+    const exchangePreview = document.getElementById("exchange-preview");
+    window.setExchange = function (val) {
+      exchangeInput.value = val === "max" ? Math.floor(state.diamonds / 10) * 10 : val;
+      updateExchangePreview();
+    };
+    function updateExchangePreview() {
+      const amount = Math.floor(Number(exchangeInput.value) || 0);
+      exchangePreview.textContent = "Olasiz: " + fmt(amount * 10) + " so'm";
+    }
+    exchangeInput.addEventListener("input", updateExchangePreview);
+    document.getElementById("exchange-btn").addEventListener("click", () => {
+      const amount = Math.floor(Number(exchangeInput.value) || 0);
+      if (amount < 10) { showToast("Kamida 10 ta olmos kiriting."); return; }
+      if (amount > state.diamonds) { showToast("Yetarli olmos mavjud emas."); return; }
+      const gained = amount * 10;
+      state.diamonds -= amount;
+      state.coins += gained;
+      state.exchanges.unshift({ diamonds: amount, coins: gained, time: new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" }) });
+      state.exchanges = state.exchanges.slice(0, 8);
+      exchangeInput.value = "";
+      updateExchangePreview();
+      saveState();
+      render();
+      showToast(fmt(gained) + " so'm qo'shildi!");
+    });
+
+    function getUpgradeCost(item) { return item.baseCost + state.upgrades[item.id] * item.stepCost; }
+    window.buyUpgrade = function (id) {
+      const item = SHOP_ITEMS.find((i) => i.id === id);
+      if (!item) return;
+      const cost = getUpgradeCost(item);
+      if (state.diamonds < cost) { showToast("Olmos yetarli emas!"); return; }
+      state.diamonds -= cost;
+      state.upgrades[id] += 1;
+      if (id === "tap") state.tapPower += 1;
+      if (id === "energy") { state.maxEnergy += 50; state.energy = Math.min(state.maxEnergy, state.energy + 50); }
+      if (id === "regen") state.regenPerSec += 1;
+      if (id === "auto") state.autoPerSec += 1;
+      saveState();
+      render();
+      showToast(item.title + " sotib olindi!");
+    };
+
+    document.getElementById("promo-btn").addEventListener("click", () => {
+      const input = document.getElementById("promo-input");
+      const code = input.value.trim().toUpperCase();
+      if (!code) { showToast("Promokodni kiriting."); return; }
+      if (state.usedPromos.includes(code)) { showToast("Bu kod allaqachon ishlatilgan!"); return; }
+      if (!PROMO_CODES[code]) { showToast("Noto'g'ri promokod!"); return; }
+      const reward = PROMO_CODES[code];
+      state.diamonds += reward;
+      state.totalDiamonds += reward;
+      state.usedPromos.unshift(code);
+      input.value = "";
+      saveState();
+      render();
+      showToast("+" + fmt(reward) + " olmos qo'shildi!");
+    });
+
+    function renderHeaderAndCollect() {
+      document.getElementById("hdr-diamonds").textContent = fmt(state.diamonds);
+      document.getElementById("hdr-coins").textContent = fmt(state.coins);
+      document.getElementById("main-diamonds").textContent = fmt(state.diamonds);
+      document.getElementById("energy-now").textContent = Math.floor(state.energy);
+      document.getElementById("energy-max").textContent = state.maxEnergy;
+      document.getElementById("energy-fill").style.width = Math.min(100, (state.energy / state.maxEnergy) * 100) + "%";
+      document.getElementById("stat-tap").textContent = "+" + state.tapPower;
+      document.getElementById("stat-auto").textContent = state.autoPerSec + "/s";
+      document.getElementById("stat-level").textContent = Math.floor(state.totalDiamonds / 500) + 1;
+    }
+
+    function renderExchange() {
+      const box = document.getElementById("exchange-history");
+      if (!state.exchanges.length) { box.innerHTML = '<p class="subtitle" style="margin-bottom:0;">Hozircha almashuvlar yo\'q.</p>'; return; }
+      box.innerHTML = state.exchanges.map((ex) => `<div class="history-item"><span>${fmt(ex.diamonds)} &#x1F48E; &rarr; <strong style="color:var(--green)">+${fmt(ex.coins)} so'm</strong></span><span style="color:var(--muted)">${ex.time}</span></div>`).join("");
+    }
+
+    function renderShop() {
+      document.getElementById("shop-list").innerHTML = SHOP_ITEMS.map((item) => {
+        const lvl = state.upgrades[item.id];
+        const cost = getUpgradeCost(item);
+        const disabled = state.diamonds < cost ? "disabled" : "";
+        return `<div class="card"><div class="shop-item"><div class="shop-left"><div class="shop-icon">${item.icon}</div><div><div class="shop-title">${item.title} <span style="color:var(--muted);font-size:12px;">(Lv.${lvl})</span></div><div class="shop-desc">${item.desc}</div></div></div><button class="btn btn-gold shop-buy" ${disabled} onclick="buyUpgrade('${item.id}')">${fmt(cost)} &#x1F48E;</button></div></div>`;
+      }).join("");
+    }
+
+    function renderLeaderboard() {
+      const players = [...BASE_PLAYERS, { name: "Siz (Zafarbek)", score: state.totalDiamonds, me: true }].sort((a, b) => b.score - a.score);
+      document.getElementById("leaderboard-list").innerHTML = players.map((p, idx) => {
+        const rank = idx + 1;
+        const badgeCls = rank <= 3 ? "rank-" + rank : "";
+        return `<div class="leader-row ${p.me ? "me" : ""}"><div class="leader-left"><div class="rank-badge ${badgeCls}">${rank}</div><strong>${p.name}</strong></div><span style="color:var(--gold);font-weight:800;">${fmt(p.score)} &#x1F48E;</span></div>`;
+      }).join("");
+    }
+
+    function renderPromos() {
+      const box = document.getElementById("promo-used-list");
+      if (!state.usedPromos.length) { box.innerHTML = '<p class="subtitle" style="margin-bottom:0;">Hali promokod ishlatilmagan.</p>'; return; }
+      box.innerHTML = state.usedPromos.map((code) => `<div class="history-item"><strong>${code}</strong><span style="color:var(--green);font-weight:700;">+${PROMO_CODES[code] || 0} &#x1F48E;</span></div>`).join("");
+    }
+
+    function render() { renderHeaderAndCollect(); renderExchange(); renderShop(); renderLeaderboard(); renderPromos(); }
+
+    setInterval(() => {
+      let changed = false;
+      if (state.energy < state.maxEnergy) { state.energy = Math.min(state.maxEnergy, state.energy + state.regenPerSec); changed = true; }
+      if (state.autoPerSec > 0) { state.diamonds += state.autoPerSec; state.totalDiamonds += state.autoPerSec; changed = true; }
+      if (changed) { saveState(); renderHeaderAndCollect(); }
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
