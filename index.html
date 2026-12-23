@@ -1,140 +1,26 @@
-import os
-import sqlite3
-from aiogram import Bot, Dispatcher, types
-from aiogram.filters import CommandStart, Command
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
-from aiohttp import web
-
-BOT_TOKEN = os.getenv("BOT_TOKEN", "SIZNING_BOT_TOKENINGIZ")
-WEBAPP_URL = os.getenv("WEBAPP_URL", "https://sizning-saytingiz.vercel.app")
-CHANNELS = [
-    {"id": "ch1", "chat_id": "@kanal1_username_yoki_id", "url": "https://t.me/+h6vHgQTJstoyY2Uy"},
-    {"id": "ch2", "chat_id": "@secretwwars", "url": "https://t.me/secretwwars"},
-]
-REFERRAL_BONUS = 10
-SUB_BONUS = 25
-PROMO_CODES = {"OLMOS50": 50, "WELCOME25": 25, "FREEFIRE100": 100}
-
-db = sqlite3.connect("bot.db")
-db.execute("""CREATE TABLE IF NOT EXISTS users (
-    user_id INTEGER PRIMARY KEY,
-    balance INTEGER DEFAULT 0,
-    diamonds INTEGER DEFAULT 0,
-    ref_by INTEGER,
-    ref_count INTEGER DEFAULT 0,
-    sub_ch1 INTEGER DEFAULT 0,
-    sub_ch2 INTEGER DEFAULT 0
-)""")
-db.execute("""CREATE TABLE IF NOT EXISTS used_promos (
-    user_id INTEGER,
-    code TEXT,
-    PRIMARY KEY (user_id, code)
-)""")
-db.commit()
-
-bot = Bot(token=BOT_TOKEN)
-dp = Dispatcher()
-
-async def is_subscribed(user_id: int, chat_id: str) -> bool:
-    try:
-        member = await bot.get_chat_member(chat_id=chat_id, user_id=user_id)
-        return member.status in ("member", "administrator", "creator")
-    except Exception:
-        return False
-
-@dp.message(CommandStart())
-async def start(message: types.Message):
-    user_id = message.from_user.id
-    args = message.text.split(maxsplit=1)
-    ref_by = None
-    if len(args) > 1 and args[1].startswith("ref_"):
-        try:
-            ref_by = int(args[1].replace("ref_", ""))
-        except ValueError:
-            ref_by = None
-
-    row = db.execute("SELECT user_id FROM users WHERE user_id = ?", (user_id,)).fetchone()
-    if not row:
-        db.execute("INSERT INTO users (user_id, ref_by) VALUES (?, ?)", (user_id, ref_by))
-        if ref_by and ref_by != user_id:
-            db.execute(
-                "UPDATE users SET balance = balance + ?, ref_count = ref_count + 1 WHERE user_id = ?",
-                (REFERRAL_BONUS, ref_by),
-            )
-            try:
-                await bot.send_message(ref_by, f"Yangi referral! +{REFERRAL_BONUS} ball qo'shildi.")
-            except Exception:
-                pass
-        db.commit()
-
-    kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="O'yinni ochish", web_app=WebAppInfo(url=f"{WEBAPP_URL}?uid={user_id}"))]
-    ])
-    await message.answer(
-        "Xush kelibsiz! Sariq Olmos o'yinini boshlash uchun tugmani bosing.",
-        reply_markup=kb,
-    )
-
-@dp.message(Command("checksub"))
-async def check_sub_cmd(message: types.Message):
-    user_id = message.from_user.id
-    row = db.execute("SELECT balance, sub_ch1, sub_ch2 FROM users WHERE user_id = ?", (user_id,)).fetchone()
-    if not row:
-        await message.answer("Avval /start buyrug'ini bosing.")
-        return
-
-    balance, sub_ch1, sub_ch2 = row
-    changes = []
-    for ch in CHANNELS:
-        ok = await is_subscribed(user_id, ch["chat_id"])
-        col = f"sub_{ch['id']}"
-        prev = sub_ch1 if ch["id"] == "ch1" else sub_ch2
-        if ok and not prev:
-            balance += SUB_BONUS
-            db.execute(f"UPDATE users SET {col} = 1, balance = ? WHERE user_id = ?", (balance, user_id))
-            changes.append(f"{ch['id']}: obuna tasdiqlandi (+{SUB_BONUS} ball)")
-        elif not ok and prev:
-            balance = max(0, balance - SUB_BONUS)
-            db.execute(f"UPDATE users SET {col} = 0, balance = ? WHERE user_id = ?", (balance, user_id))
-            changes.append(f"{ch['id']}: obunadan chiqildi (-{SUB_BONUS} ball avtomatik ayirildi)")
-    db.commit()
-    await message.answer("\n".join(changes) if changes else f"Obuna holati o'zgarmadi. Balans: {balance}")
-
-@dp.message(Command("promo"))
-async def promo_cmd(message: types.Message):
-    parts = message.text.split(maxsplit=1)
-    if len(parts) < 2:
-        await message.answer("Foydalanish: /promo KOD")
-        return
-    code = parts[1].strip().upper()
-    bonus = PROMO_CODES.get(code)
-    if not bonus:
-        await message.answer("Noto'g'ri promo-kod.")
-        return
-    user_id = message.from_user.id
-    if db.execute("SELECT 1 FROM used_promos WHERE user_id = ? AND code = ?", (user_id, code)).fetchone():
-        await message.answer("Bu promo-kod allaqachon ishlatilgan.")
-        return
-    db.execute("INSERT INTO used_promos (user_id, code) VALUES (?, ?)", (user_id, code))
-    db.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (bonus, user_id))
-    db.commit()
-    await message.answer(f"Tabriklaymiz! +{bonus} ball qo'shildi.")
-
-async def api_check_sub(request: web.Request):
-    user_id = int(request.query.get("user_id", "0"))
-    result = {}
-    for ch in CHANNELS:
-        result[ch["id"]] = await is_subscribed(user_id, ch["chat_id"])
-    return web.json_response(result)
-
-if __name__ == "__main__":
-    import asyncio
-    async def main():
-        app = web.Application()
-        app.router.add_get("/api/check-sub", api_check_sub)
-        runner = web.AppRunner(app)
-        await runner.setup()
-        site = web.TCPSite(runner, "0.0.0.0", 8080)
-        await site.start()
-        await dp.start_polling(bot)
-    asyncio.run(main())
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sariq Olmos O'yini</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: radial-gradient(circle at top, #2a2410 0%, #141414 60%, #0d0d0d 100%);
+    color: #ffffff;
+    margin: 0;
+    padding: 20px 20px 92px;
+    min-height: 100vh;
+  }
+  .balance-box { font-size: 28px; margin: 20px 0 10px; font-weight: bold; color: #ffd700; }
+  .diamond-balance-box { font-size: 20px; margin: 4px 0 16px; font-weight: bold; color: #60d5ff; }
+</style>
+</head>
+<body>
+<div class="balance-box">Sariq Olmoslar: <span id="balance">0</span></div>
+<div class="diamond-balance-box">Olmoslar: <span id="diamonds">0</span></div>
+</body>
+</html>
