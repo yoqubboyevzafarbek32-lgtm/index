@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sariq Olmos O'yini</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+text-align: center;
+background-color: #1a1a1a;
+color: #ffffff;
+margin: 0;
+padding: 20px;
+}
+.diamond-container {
+margin: 30px auto;
+width: 150px;
+height: 150px;
+display: flex;
+justify-content: center;
+align-items: center;
+cursor: pointer;
+font-size: 80px;
+user-select: none;
+transition: transform 0.1s;
+}
+.diamond-container:active {
+transform: scale(0.9);
+}
+@keyframes wobble {
+0% { transform: translate(0, 0) rotate(0deg); }
+25% { transform: translate(-5px, -10px) rotate(-5deg); }
+50% { transform: translate(5px, 0px) rotate(5deg); }
+75% { transform: translate(-5px, 5px) rotate(-3deg); }
+100% { transform: translate(0, 0) rotate(0deg); }
+}
+.animate-wobble {
+animation: wobble 0.3s ease;
+}
+.counter-box {
+font-size: 24px;
+margin: 20px 0;
+color: #ffd700;
+}
+.balance-box {
+font-size: 28px;
+margin: 20px 0;
+font-weight: bold;
+color: #ffaa00;
+}
+.channel-buttons {
+display: flex;
+flex-direction: column;
+gap: 15px;
+max-width: 300px;
+margin: 20px auto;
+}
+.btn {
+padding: 15px;
+background-color: #ffd700;
+color: #000000;
+text-decoration: none;
+border-radius: 10px;
+font-weight: bold;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.btn:disabled {
+background-color: #555555;
+color: #888888;
+}
+</style>
+</head>
+<body>
+
+<div class="balance-box">Sariq Olmoslar: <span id="balance">0</span></div>
+
+<div class="diamond-container" id="diamondBtn">
+<span>🟡</span>
+</div>
+
+<div class="counter-box">
+Bugungi bosishlar: <span id="clicks">0</span> / 50
+</div>
+
+<div class="channel-buttons">
+<a href="https://t.me/kanal1" class="btn" onclick="claimReward('btn1')" id="btn1">
+<span>Kanal 1 ga obuna bo'lish</span>
+<span>+25 🟡</span>
+</a>
+<a href="https://t.me/kanal2" class="btn" onclick="claimReward('btn2')" id="btn2">
+<span>Kanal 2 ga obuna bo'lish</span>
+<span>+25 🟡</span>
+</a>
+</div>
+
+<script>
+let balance = parseInt(localStorage.getItem('yellow_balance')) || 0;
+let clicks = parseInt(localStorage.getItem('yellow_clicks')) || 0;
+let lastClickDate = localStorage.getItem('yellow_date') || '';
+const today = new Date().toDateString();
+
+// 24 soatlik davriylikni tekshirish
+if (lastClickDate !== today) {
+clicks = 0;
+localStorage.setItem('yellow_clicks', clicks);
+localStorage.setItem('yellow_date', today);
+}
+
+document.getElementById('balance').innerText = balance;
+document.getElementById('clicks').innerText = clicks;
+
+const diamondBtn = document.getElementById('diamondBtn');
+diamondBtn.addEventListener('click', () => {
+if (clicks < 50) {
+clicks++;
+balance++;
+localStorage.setItem('yellow_clicks', clicks);
+localStorage.setItem('yellow_balance', balance);
+
+document.getElementById('clicks').innerText = clicks;
+document.getElementById('balance').innerText = balance;
+
+// Animatsiyani qayta ishga tushirish
+diamondBtn.classList.remove('animate-wobble');
+void diamondBtn.offsetWidth; // Reflow
+diamondBtn.classList.add('animate-wobble');
+} else {
+alert("Bugungi 50 ta bosish limitiga yetdingiz!");
+}
+});
+
+function claimReward(btnId) {
+// oddiy mantiq, haqiqiy obunani tekshirish uchun backend kerak
+// bu yerda oddiygina chaqiriq qilinadi
+balance += 25;
+localStorage.setItem('yellow_balance', balance);
+document.getElementById('balance').innerText = balance;
+document.getElementById(btnId).style.pointerEvents = 'none';
+document.getElementById(btnId).innerText = "Mukofot olindi ✓";
+}
+</script>
+</body>
+</html>
